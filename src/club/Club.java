@@ -63,26 +63,26 @@ public class Club
      */
     public void afiliarSocio( String pCedula, String pNombre, Tipo pTipo )
     {
+        try {
 
-        // Revisar que no haya ya un socio con la misma c�dula
-        Socio s = buscarSocio( pCedula );
-        if( pTipo == Tipo.VIP && contarSociosVIP( ) == MAXIMO_VIP )
-        {
-            System.out.println("El club en el momento no acepta m�s socios VIP" );
+            // Revisar que no haya ya un socio con la misma c�dula
+            buscarSocio(pCedula);
+            System.out.println("EL SOCIO YA EXISTE");
+
+        } catch (Exception e) {
+            // Revisar que no se haya alcanzado el l�mite de subscripciones VIP
+            if( pTipo == Tipo.VIP && contarSociosVIP( ) == MAXIMO_VIP )
+            {
+                System.out.println("El club en el momento no acepta m�s socios VIP" );
+            }else {
+                // Se crea el objeto del nuevo socio (todav�a no se ha agregado al club)
+                Socio socio=new Socio(pCedula,pNombre,pTipo);
+                // Se agrega el nuevo socio al club
+                socios.add(socio);
+            }
 
         }
-        // Revisar que no se haya alcanzado el l�mite de subscripciones VIP
-        if( s == null )
-        {
-            // Se crea el objeto del nuevo socio (todav�a no se ha agregado al club)
-            Socio nuevoSocio = new Socio( pCedula, pNombre, pTipo );
-            // Se agrega el nuevo socio al club
-            socios.add( nuevoSocio );
-        }
-        else
-        {
-            System.out.println( "El socio ya existe" );
-        }
+
     }
 
     /**
@@ -91,23 +91,17 @@ public class Club
      * @param pCedulaSocio C�dula del socio buscado. pCedulaSocio != null && pCedulaSocio != "".
      * @return El socio buscado, null si el socio buscado no existe.
      */
-    public Socio buscarSocio( String pCedulaSocio )
+    public Socio buscarSocio( String pCedulaSocio )throws Exception
     {
-        Socio elSocio = null;
 
-        boolean encontre = false;
-        int numSocios = socios.size( );
-        for( int i = 0; i < numSocios && !encontre; i++ )
-        {
-            Socio s = socios.get( i );
-            if( s.darCedula( ).equals( pCedulaSocio ) )
-            {
-                elSocio = s;
-                encontre = true;
+
+        for (Socio s:socios){
+            if (s.darCedula().equalsIgnoreCase(pCedulaSocio)){
+                System.out.println("SOCIO ENCONTRADO");
+                return  s;
             }
         }
-
-        return elSocio;
+        throw new Exception("SOCIO NO ENCONTRADO");
     }
 
     /**
@@ -135,16 +129,20 @@ public class Club
      * @param pCedulaSocio La c�dula del socio. pCedulaSocio != null && pCedulaSocio != "".
      * @return La lista de autorizados del socio.
      */
-    public ArrayList<String> darAutorizadosSocio( String pCedulaSocio )
-    {
-        Socio s = buscarSocio( pCedulaSocio );
+    public ArrayList<String> darAutorizadosSocio( String pCedulaSocio ) throws Exception
+{
+
+        Socio s =buscarSocio( pCedulaSocio );
+
         ArrayList<String> autorizados = new ArrayList<String>( );
 
-        autorizados.add( s.darNombre( ) );
-        autorizados.addAll( s.darAutorizados( ) );
 
-        return autorizados;
-    }
+
+    autorizados.add( s.darNombre( ) );
+    autorizados.addAll( s.darAutorizados( ) );
+
+    return autorizados;
+}
 
     /**
      * Agrega una nueva persona autorizada por el socio con la c�dula dada. <br>
@@ -153,7 +151,7 @@ public class Club
      * @param pNombreAutorizado El nombre de la persona a autorizar. pNombreAutorizado != null && poNmbre != "".
      *
      */
-    public void agregarAutorizadoSocio( String pCedulaSocio, String pNombreAutorizado )
+    public void agregarAutorizadoSocio( String pCedulaSocio, String pNombreAutorizado ) throws Exception
     {
         Socio s = buscarSocio( pCedulaSocio );
         s.agregarAutorizado( pNombreAutorizado );
@@ -166,7 +164,7 @@ public class Club
      * @param pNombreAutorizado El nombre del autorizado a eliminar. pNombreAutorizado!= null && pNombreAutorizado!=""
      *
      */
-    public void eliminarAutorizadoSocio( String pCedulaSocio, String pNombreAutorizado )
+    public void eliminarAutorizadoSocio( String pCedulaSocio, String pNombreAutorizado )throws Exception
     {
         Socio s = buscarSocio( pCedulaSocio );
         s.eliminarAutorizado( pNombreAutorizado );
@@ -181,7 +179,7 @@ public class Club
      * @param pValor El valor del consumo. pValor >= 0.
      *
      */
-    public void registrarConsumo( String pCedulaSocio, String pNombreCliente, String pConcepto, double pValor )
+    public void registrarConsumo( String pCedulaSocio, String pNombreCliente, String pConcepto, double pValor )throws Exception
     {
         Socio s = buscarSocio( pCedulaSocio );
         s.registrarConsumo( pNombreCliente, pConcepto, pValor );
@@ -193,7 +191,7 @@ public class Club
      * @param pCedulaSocio La c�dula del socio. pCedulaSocio != null && pCedulaSocio != "".
      * @return La lista de facturas del socio.
      */
-    public ArrayList<Factura> darFacturasSocio( String pCedulaSocio )
+    public ArrayList<Factura> darFacturasSocio( String pCedulaSocio )throws Exception
     {
         return buscarSocio( pCedulaSocio ).darFacturas( );
     }
@@ -204,7 +202,7 @@ public class Club
      * @param pFacturaIndice El �ndice de la factura a pagar. pFacturaIndice >= 0.
      *
      */
-    public void pagarFacturaSocio( String pCedulaSocio, int pFacturaIndice )
+    public void pagarFacturaSocio( String pCedulaSocio, int pFacturaIndice )throws Exception
     {
         Socio s = buscarSocio( pCedulaSocio );
         s.pagarFactura( pFacturaIndice );
@@ -217,10 +215,51 @@ public class Club
      * @param pCedulaSocio La c�dula del socio. pCedulaSocio != null && pCedulaSocio != "".
      * @param pValor Valor por el cual se desean aumentar los fondos. pValor >= 0.
      *   */
-    public void aumentarFondosSocio( String pCedulaSocio, double pValor )
+    public void aumentarFondosSocio( String pCedulaSocio, double pValor )throws Exception
     {
         Socio s = buscarSocio( pCedulaSocio );
         s.aumentarFondos( pValor );
+    }
+
+    /**
+     * Indica si un socio puede ser eliminado del club. <br>
+     * <b>pre: </b> La lista de socios est� inicializada. <br>
+     * @param pCedulaSocio La c�dula del socio a verificar. pCedulaSocio != null && pCedulaSocio != "".
+     * @return True si el socio puede ser eliminado, false en caso contrario.
+     */
+    public boolean sePuedeEliminarSocio( String pCedulaSocio )
+    {
+        try
+        {
+            // Buscar el socio con la c�dula dada
+            Socio s = buscarSocio( pCedulaSocio );
+            
+            // Caso 1: Verificar si el socio es de tipo VIP
+            if( s.darTipo( ) == Tipo.VIP )
+            {
+                return false;
+            }
+            
+            // Caso 2: Verificar si el socio tiene facturas pendientes de pago
+            if( !s.darFacturas( ).isEmpty( ) )
+            {
+                return false;
+            }
+            
+            // Caso 3: Verificar si el socio tiene m�s de un autorizado
+            if( s.darAutorizados( ).size( ) > 1 )
+            {
+                return false;
+            }
+            
+            // Si pasa todas las verificaciones, el socio puede ser eliminado
+            return true;
+        }
+        catch( Exception e )
+        {
+            // Caso 4: El socio no existe
+            return false;
+        }
     }
 
     // -----------------------------------------------------------------
